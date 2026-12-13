@@ -128,13 +128,16 @@
   /* ---------- sheet / modal ---------- */
   .scrim{
     position:fixed;inset:0;background:rgba(34,20,16,.48);backdrop-filter:blur(3px);
-    z-index:40;display:none;align-items:flex-end;justify-content:center;
+    z-index:40;display:none;align-items:center;justify-content:center;
+    padding:calc(32px + env(safe-area-inset-top,0px)) 10px
+      calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
   }
   .scrim.open{display:flex}
   /* candy card: green/white diagonal stripe frame, red gradient body,
      thick snow cap on top, stocking stuffed with treats at top-right */
   .sheet{
-    width:min(560px,calc(100% - 18px));margin:0 auto 10px;position:relative;
+    width:min(560px,100%);margin:0 auto;position:relative;
+    max-height:100%;display:flex;flex-direction:column;
     background:repeating-linear-gradient(45deg,#2e7d52 0 14px,#fff6e3 14px 28px);
     border-radius:36px;padding:10px;
     box-shadow:0 22px 54px rgba(34,20,16,.55),inset 0 0 0 2px rgba(255,246,227,.65);
@@ -145,7 +148,8 @@
       radial-gradient(rgba(255,255,255,.10) 1.6px,transparent 2.2px) 0 0/26px 26px,
       linear-gradient(165deg,#c62f42 0%,#a81f31 55%,#8c192a 100%);
     border-radius:27px;color:#fff6e3;
-    max-height:calc(86dvh - 20px);overflow-y:auto;scrollbar-width:thin;
+    flex:1 1 auto;min-height:0;overflow-y:auto;scrollbar-width:thin;
+    -webkit-overflow-scrolling:touch;
     padding:68px 22px calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
     box-shadow:inset 0 2px 0 rgba(255,255,255,.35),inset 0 -14px 28px rgba(90,8,20,.35);
   }
@@ -157,14 +161,13 @@
     filter:drop-shadow(0 8px 10px rgba(34,20,16,.4))}
   .sheet-stocking svg{display:block;width:100%;height:auto}
   @media(min-width:640px){
-    .scrim{align-items:center;padding:20px}
-    .sheet{margin-bottom:0}
+    .scrim{padding:36px 20px 24px}
   }
   @media(max-width:480px){
     .sheet-stocking{width:84px;top:-20px}
     .sheet-body{padding-left:18px;padding-right:18px}
   }
-  @keyframes rise{from{transform:translateY(46px);opacity:0}to{transform:none;opacity:1}}
+  @keyframes rise{from{transform:translateY(16px) scale(.97);opacity:0}to{transform:none;opacity:1}}
   .sheet h2{font-family:"ZCOOL KuaiLe","Noto Serif SC",serif;font-weight:400;
     font-size:29px;margin:4px 0 10px;color:#fff6e3;padding-right:92px;
     text-shadow:0 2px 0 rgba(120,14,30,.55),0 4px 14px rgba(90,8,20,.4)}
@@ -294,12 +297,96 @@
   #toast.show{opacity:1;transform:translate(-50%,0)}
   #err{position:fixed;inset:auto 12px 96px 12px;z-index:99;display:none;background:#7a1f1f;color:#fff;
     padding:12px 14px;border-radius:12px;font-size:13px;line-height:1.6}
+
+  /* ---------- WeChat guide: shown by default, hidden by the tiny
+     script right after it unless this is WeChat's built-in browser.
+     Default-visible on purpose: if a local file preview blocks the
+     page scripts entirely, the recipient still sees the way out. -- */
+  #wxGuide{position:fixed;inset:0;z-index:120;display:flex;
+    align-items:center;justify-content:center;
+    padding:calc(72px + env(safe-area-inset-top,0px)) 18px
+      calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    background:
+      radial-gradient(rgba(255,246,227,.5) 1.4px,transparent 2px) 12px 18px/64px 64px,
+      radial-gradient(rgba(255,246,227,.32) 1.1px,transparent 1.8px) 42px 52px/88px 88px,
+      radial-gradient(120% 92% at 50% 30%,#7a4046 0%,#4c2c34 46%,#24382f 80%,#14211b 100%)}
+  .wx-arrow{position:absolute;top:calc(4px + env(safe-area-inset-top,0px));right:10px;
+    width:96px;pointer-events:none;animation:wxNudge 1.15s ease-in-out infinite}
+  .wx-arrow svg{display:block;width:100%;height:auto;
+    filter:drop-shadow(0 4px 10px rgba(16,9,9,.5))}
+  @keyframes wxNudge{0%,100%{transform:translate(0,0)}50%{transform:translate(7px,-7px)}}
+  .wx-card{width:min(430px,100%);border-radius:30px;padding:9px;position:relative;
+    background:repeating-linear-gradient(45deg,#2e7d52 0 14px,#fff6e3 14px 28px);
+    box-shadow:0 24px 60px rgba(16,9,9,.55)}
+  .wx-inner{background:linear-gradient(180deg,#fffaf0,#fff3da);border-radius:22px;
+    padding:28px 24px 22px;color:#4a2f22;text-align:center}
+  .wx-inner h2{margin:0;font-family:"ZCOOL KuaiLe","Noto Serif SC",serif;font-weight:400;
+    font-size:29px;color:#8e2432;letter-spacing:.03em;line-height:1.3}
+  .wx-inner p{margin:10px 0 0;font-size:15px;line-height:1.75;color:#7a5a3e}
+  .wx-steps{margin:20px 0 4px;padding:0;list-style:none;text-align:left;
+    display:flex;flex-direction:column;gap:12px}
+  .wx-steps li{display:flex;align-items:center;gap:12px;font-size:16px;
+    font-weight:700;color:#4a2f22;line-height:1.5}
+  .wx-steps .n{flex:none;width:28px;height:28px;border-radius:50%;
+    background:#2e5c46;color:#fff3d9;font-size:15px;font-weight:800;
+    display:flex;align-items:center;justify-content:center}
+  .wx-dots{display:inline-flex;align-items:center;gap:3px;vertical-align:middle;
+    background:#3a2a20;border-radius:999px;padding:5px 10px;margin:0 2px}
+  .wx-dots i{width:5px;height:5px;border-radius:50%;background:#fff6e3}
+  .wx-open{display:inline-block;background:#b02a38;color:#fff3d9;border-radius:999px;
+    padding:3px 12px;margin:0 2px;white-space:nowrap}
+  #wxGuideDismiss{display:block;margin:18px auto 0;border:none;background:none;
+    color:#8a6a4e;font-size:14px;font-weight:700;padding:8px 14px;
+    text-decoration:underline;text-underline-offset:3px}
   @media (prefers-reduced-motion:reduce){
-    .tag i,#openBtn{animation:none}.sheet{animation:none}
+    .tag i,#openBtn,.wx-arrow{animation:none}.sheet{animation:none}
   }
 </style>
 </head>
 <body class="customizing">
+<div id="wxGuide" role="dialog" aria-modal="true" aria-label="用浏览器打开圣诞小屋">
+  <div class="wx-arrow" aria-hidden="true"><svg viewBox="0 0 100 100" fill="none">
+    <path d="M14 88 C40 82 66 58 76 24" stroke="#ffd98a" stroke-width="7"
+      stroke-linecap="round"/>
+    <path d="M58 30 L77 14 L84 38" stroke="#ffd98a" stroke-width="7"
+      stroke-linecap="round" stroke-linejoin="round"/>
+  </svg></div>
+  <div class="wx-card"><div class="wx-inner">
+    <h2 id="wxGuideTitle">小屋在浏览器里等你</h2>
+    <p id="wxGuideBody">微信里这间小屋施展不开，换到浏览器打开，礼盒就能拆啦。</p>
+    <ol class="wx-steps">
+      <li><span class="n">1</span><span>点右上角的 <span class="wx-dots" aria-label="三个点"><i></i><i></i><i></i></span></span></li>
+      <li><span class="n">2</span><span>选 <span class="wx-open">在浏览器打开</span></span></li>
+    </ol>
+    <button id="wxGuideDismiss" type="button">先在这里看看</button>
+  </div></div>
+</div>
+<script id="wxGuideScript">
+/* WeChat's built-in browser cannot run the finished gift file (the
+   scene stays blank), so guide the recipient to a real browser.
+   The guide is visible by default and this runs before anything
+   heavy: a normal browser hides it before first paint, WeChat
+   keeps it, and a preview that blocks scripts still shows it. */
+(function(){
+  var g=document.getElementById("wxGuide");
+  if(!g)return;
+  if(!/MicroMessenger/i.test(navigator.userAgent||"")){
+    g.style.display="none";return;
+  }
+  var locked=!!(window.__CUSTOM_DATA__&&window.__CUSTOM_DATA__.locked);
+  if(!locked){
+    /* the blank customize link: same guide, but filling in here
+       stays one tap away */
+    document.getElementById("wxGuideTitle").textContent="用浏览器打开更顺手";
+    document.getElementById("wxGuideBody").textContent=
+      "填名字、放照片、保存成品，在浏览器里都更顺畅。";
+    document.getElementById("wxGuideDismiss").textContent="继续在这里填写";
+  }
+  document.getElementById("wxGuideDismiss").addEventListener("click",function(){
+    g.style.display="none";
+  });
+})();
+</script>
 <div id="scene" aria-label="3D 圣诞礼盒，点开展开成一间两层小屋"></div>
 <div id="vignette"></div>
 <div id="labels"></div>
@@ -5133,8 +5220,11 @@ var container=document.getElementById("scene");
 var scene=new THREE.Scene();
 scene.fog=new THREE.Fog(0x38262c,46,98);
 var camera=new THREE.PerspectiveCamera(46,innerWidth/innerHeight,0.1,120);
-var renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.2));
+var renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,
+  powerPreference:"high-performance"});
+/* clarity first: render at the device's native pixel ratio */
+renderer.setPixelRatio(devicePixelRatio||1);
+var MAX_ANISO=renderer.capabilities.getMaxAnisotropy();
 var softwareGL=false;
 try{
   var glCtx=renderer.getContext();
@@ -5143,6 +5233,10 @@ try{
   softwareGL=/swiftshader|llvmpipe|software/i.test(rendererName);
 }catch(e){}
 if(softwareGL)renderer.setPixelRatio(0.5);
+/* max clarity on real GPUs; a software renderer (no GPU at all)
+   keeps the light path so the page stays responsive there */
+if(softwareGL)MAX_ANISO=1;
+var TEX_SS=softwareGL?1:2;
 renderer.shadowMap.enabled=!softwareGL;
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.shadowMap.autoUpdate=false;
@@ -5230,7 +5324,7 @@ function applyEnvironment(){
 scene.add(new THREE.HemisphereLight(0xffe6c4,0x27382f,0.21));
 var keyLight=new THREE.DirectionalLight(0xffdfae,0.5);
 keyLight.position.set(8,15,17);keyLight.castShadow=true;
-keyLight.shadow.mapSize.set(softwareGL?512:1024,softwareGL?512:1024);
+keyLight.shadow.mapSize.set(softwareGL?512:4096,softwareGL?512:4096);
 keyLight.shadow.camera.left=-14;keyLight.shadow.camera.right=14;
 keyLight.shadow.camera.top=14;keyLight.shadow.camera.bottom=-9;
 keyLight.shadow.camera.far=56;keyLight.shadow.bias=-0.0003;
@@ -5247,7 +5341,7 @@ var fireSpot=new THREE.SpotLight(0xff9a44,55,15,1.05,1,1.7);
 fireSpot.position.set(4.35,1.4,-3.6);
 fireSpot.target.position.set(1.4,0.4,3.2);
 fireSpot.castShadow=!softwareGL;
-fireSpot.shadow.mapSize.set(512,512);
+fireSpot.shadow.mapSize.set(softwareGL?512:2048,softwareGL?512:2048);
 fireSpot.shadow.bias=-0.0004;fireSpot.shadow.normalBias=0.02;fireSpot.shadow.radius=6;
 scene.add(fireSpot);scene.add(fireSpot.target);
 var treeLight=pool(0xffd98a,22,10.5,2.45,3.2,-1.6);
@@ -5262,10 +5356,12 @@ var giftLight=pool(0xffc46b,15,18,0,7.6,5.5,1.7);
 
 /* ================= canvas textures ================= */
 function makeTex(w,h,draw,rx,ry){
-  var c=document.createElement("canvas");c.width=w;c.height=h;
-  draw(c.getContext("2d"),w,h);
+  var SS=TEX_SS,c=document.createElement("canvas");
+  c.width=w*SS;c.height=h*SS;
+  var g=c.getContext("2d");g.setTransform(SS,0,0,SS,0,0);
+  draw(g,w,h);
   var t=new THREE.CanvasTexture(c);
-  t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;t.userData.canvas=c;
+  t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=MAX_ANISO;t.userData.canvas=c;
   if(rx){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry||rx);}
   return t;
 }
@@ -5515,7 +5611,7 @@ var snowSprite=makeTex(64,64,function(g){
 function bumpFrom(tex){
   var t=new THREE.CanvasTexture(tex.userData.canvas);
   t.wrapS=t.wrapT=THREE.RepeatWrapping;
-  t.repeat.copy(tex.repeat);t.anisotropy=4;
+  t.repeat.copy(tex.repeat);t.anisotropy=MAX_ANISO;
   return t;
 }
 function leatherTex(base,dark,light){
@@ -5624,10 +5720,13 @@ var oakTex=woodTex("#a9743f","#7c4f26","#c99a5e");
 var walnutTex=woodTex("#5f3d24","#3f2716","#86603c");
 var barkTex=woodTex("#6b4a2e","#46301c","#8f6a42",2.4,1.2);
 /* gift tag, redrawn when the recipient name changes */
-var tagCanvas=document.createElement("canvas");tagCanvas.width=384;tagCanvas.height=224;
+var tagCanvas=document.createElement("canvas");
+tagCanvas.width=384*TEX_SS;tagCanvas.height=224*TEX_SS;
 var tagTex=new THREE.CanvasTexture(tagCanvas);tagTex.colorSpace=THREE.SRGBColorSpace;
+tagTex.anisotropy=MAX_ANISO;
 function drawTag(){
   var g=tagCanvas.getContext("2d"),w=384,h=224;
+  g.setTransform(TEX_SS,0,0,TEX_SS,0,0);
   g.fillStyle="#fff6e3";g.beginPath();g.roundRect(4,4,w-8,h-8,26);g.fill();
   g.strokeStyle="#c9a05e";g.lineWidth=5;g.beginPath();g.roundRect(14,14,w-28,h-28,18);g.stroke();
   g.fillStyle="#8e2432";g.textAlign="center";
@@ -7241,14 +7340,14 @@ function polyHaven(){
   function swapSurface(mat,diff,nor,rx,ry,tint,rough){
     loadTex(diff,function(t){
       t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);
-      t.anisotropy=4;t.colorSpace=THREE.SRGBColorSpace;
+      t.anisotropy=MAX_ANISO;t.colorSpace=THREE.SRGBColorSpace;
       mat.map=t;mat.bumpMap=null;
       if(tint)mat.color.setHex(tint);
       if(rough!=null)mat.roughness=rough;
       mat.needsUpdate=true;renderer.shadowMap.needsUpdate=true;
     });
     if(nor)loadTex(nor,function(t){
-      t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);t.anisotropy=4;
+      t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);t.anisotropy=MAX_ANISO;
       mat.normalMap=t;mat.normalScale.set(0.55,0.55);mat.needsUpdate=true;
     });
   }
@@ -7434,13 +7533,13 @@ function applyPhotos(){
     }
     var im=new Image();
     im.onload=function(){
-      var cv=document.createElement("canvas");cv.width=600;cv.height=720;
+      var cv=document.createElement("canvas");cv.width=1000;cv.height=1200;
       var g=cv.getContext("2d");
       var scale=Math.max(cv.width/im.width,cv.height/im.height);
       var dw=im.width*scale,dh=im.height*scale;
       g.drawImage(im,(cv.width-dw)/2,(cv.height-dh)/2,dw,dh);
       var tex=new THREE.CanvasTexture(cv);
-      tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=4;
+      tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=MAX_ANISO;
       mesh.material.map=tex;mesh.material.needsUpdate=true;
       renderer.shadowMap.needsUpdate=true;
     };
@@ -8511,6 +8610,7 @@ function frameCamera(){
   camera.aspect=aspect;
   camera.fov=aspect<0.8?56:42;
   camera.updateProjectionMatrix();
+  if(!softwareGL)renderer.setPixelRatio(devicePixelRatio||1);
   renderer.setSize(innerWidth,innerHeight);
 }
 addEventListener("resize",frameCamera);
@@ -8525,10 +8625,6 @@ function animate(){
   frameNo++;
   frameEMA=frameEMA*0.95+dt*0.05;
   if(frameNo%60===0||((phase==="opening"||phase==="closing")&&frameNo%3===0))renderer.shadowMap.needsUpdate=true;
-  if(frameNo>14&&frameNo%30===0&&frameEMA>0.05&&renderer.getPixelRatio()>1){
-    renderer.setPixelRatio(Math.max(1,renderer.getPixelRatio()-0.25));
-    renderer.setSize(innerWidth,innerHeight);
-  }
   stepTweens();
   parallax.x+=(parallax.tx-parallax.x)*0.045;
   if(!camTween&&phase!=="opening"&&phase!=="closing"){
@@ -8727,14 +8823,14 @@ function processPhoto(file){
     var im=new Image();
     im.onload=function(){
       try{
-        var max=1000;
+        var max=1600;
         var scale=Math.min(1,max/Math.max(im.width,im.height));
         var cv=document.createElement("canvas");
         cv.width=Math.max(1,Math.round(im.width*scale));
         cv.height=Math.max(1,Math.round(im.height*scale));
         cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height);
         URL.revokeObjectURL(url);
-        resolve(cv.toDataURL("image/jpeg",0.84));
+        resolve(cv.toDataURL("image/jpeg",0.9));
       }catch(e){URL.revokeObjectURL(url);reject(e);}
     };
     im.onerror=function(){URL.revokeObjectURL(url);reject(new Error("decode"));};
@@ -8813,6 +8909,16 @@ function buildFinishedHTML(){
   });
   var scrim=root.querySelector("#scrim");
   if(scrim)scrim.classList.remove("open");
+  var wxGuide=root.querySelector("#wxGuide");
+  if(wxGuide){
+    wxGuide.removeAttribute("style");
+    var wxT=wxGuide.querySelector("#wxGuideTitle");
+    if(wxT)wxT.textContent="小屋在浏览器里等你";
+    var wxB=wxGuide.querySelector("#wxGuideBody");
+    if(wxB)wxB.textContent="微信里这间小屋施展不开，换到浏览器打开，礼盒就能拆啦。";
+    var wxD=wxGuide.querySelector("#wxGuideDismiss");
+    if(wxD)wxD.textContent="先在这里看看";
+  }
   var toastEl=root.querySelector("#toast");
   if(toastEl){toastEl.textContent="";toastEl.classList.remove("show");}
   var errEl=root.querySelector("#err");
