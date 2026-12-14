@@ -5219,7 +5219,7 @@ function ensureAudio(){
   comp.attack.value=0.004;comp.release.value=0.24;
   comp.connect(AC.destination);
   masterGain=AC.createGain();
-  masterGain.gain.value=soundOn?0.9:0;
+  masterGain.gain.value=soundOn?0.72:0; /* overall level, 20% under the old 0.9 */
   masterGain.connect(comp);
   musicGain=AC.createGain();musicGain.gain.value=MUSIC_LEVEL;
   musicGain.connect(masterGain);
@@ -5714,7 +5714,7 @@ if(soundBtn)soundBtn.addEventListener("click",function(){
       var t=AC.currentTime;
       masterGain.gain.cancelScheduledValues(t);
       masterGain.gain.setValueAtTime(masterGain.gain.value,t);
-      masterGain.gain.linearRampToValueAtTime(0.9,t+0.18);
+      masterGain.gain.linearRampToValueAtTime(0.72,t+0.18);
       if(phase==="open"||phase==="opening")startMusic();
       bellAt(mf(84),t+0.03,1.1,0.15,sfxGain);
     }
